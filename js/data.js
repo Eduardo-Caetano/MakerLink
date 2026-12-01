@@ -35,11 +35,15 @@ window.MakerLinkData = {
     { id: 'automacao', name: 'Automação & IoT', icon: 'settings', description: 'Conecte dispositivos e crie rotinas inteligentes.', members: '743', area: 'Automação', interests: ['automacao'] },
     { id: 'diy', name: 'Oficina DIY', icon: 'tools', description: 'Reaproveite materiais e construa soluções com a comunidade.', members: '531', area: 'Projetos DIY', interests: ['diy'] }
   ],
-  communities: [
-    { name: 'Arduino & ESP32', description: 'Do primeiro circuito ao próximo projeto.', members: '1,2 mil', icon: 'chip', color: 'blue' },
-    { name: 'Impressão 3D', description: 'Dê forma às suas ideias.', members: '864', icon: 'box', color: 'purple' },
-    { name: 'Robótica criativa', description: 'Aprenda, monte e coloque em movimento.', members: '652', icon: 'robot', color: 'green' }
-  ],
+  communityObjectives: {
+    circuitos: 'Compreender componentes e circuitos por meio de montagens, perguntas e experiências compartilhadas.',
+    codigo: 'Aprender programação em conjunto, documentar soluções e compartilhar código compreensível e reutilizável.',
+    robotica: 'Construir e testar robôs, conectando mecânica, sensores e programação por meio da experimentação.',
+    arduino: 'Explorar microcontroladores e construir protótipos conectados, compartilhando testes e aprendizados.',
+    impressao3d: 'Aprimorar modelagem e fabricação digital, trocando técnicas de impressão e ajustes de protótipos.',
+    automacao: 'Criar automações úteis e compreender suas limitações, compartilhando práticas de integração e testes.',
+    diy: 'Aprender fazendo, reaproveitar materiais e documentar soluções que outras pessoas possam adaptar.'
+  },
   recognitionBadges: {
     'primeira-pergunta': { name: 'Primeiro passo', description: 'Compartilhou uma dúvida que abriu espaço para aprender em conjunto.', icon: 'comment' },
     'projeto-compartilhado': { name: 'Ideia em prática', description: 'Compartilhou um projeto e os aprendizados da construção.', icon: 'tools' },
@@ -57,12 +61,67 @@ window.MakerLinkData = {
     { id: 'ana-ribeiro', bio: 'Compartilho experiências em automação e ajudo novos makers a planejar seus primeiros projetos com autonomia.', interests: ['automacao', 'eletronica', 'arduino'], skills: ['IoT', 'Sistemas embarcados', 'Orientação de projetos'], communities: ['automacao', 'circuitos', 'arduino'], connections: 218, badges: ['mentoria', 'conhecimento-aberto', 'ajuda-tecnica'] }
   ],
   demoProfile: { bio: 'Entusiasta de tecnologia explorando eletrônica e robótica. Quero aprender com outros makers e construir minhas primeiras ideias.', interests: ['arduino', 'robotica'], skills: ['Lógica de programação — em aprendizagem', 'Prototipagem — em aprendizagem'], communities: ['arduino'], badges: [] },
+  profilePrivacy: {
+    'mariana-alves': { email: 'conexoes', interests: 'todos', connections: 'conexoes' },
+    'lucas-ferreira': { email: 'todos', interests: 'todos', connections: 'todos' },
+    'beatriz-souza': { email: 'eu', interests: 'conexoes', connections: 'eu' },
+    'rafael-lima': { email: 'conexoes', interests: 'todos', connections: 'conexoes' },
+    'camila-rocha': { email: 'eu', interests: 'todos', connections: 'conexoes' },
+    'pedro-martins': { email: 'eu', interests: 'conexoes', connections: 'eu' },
+    'ana-ribeiro': { email: 'todos', interests: 'todos', connections: 'todos' }
+  },
+  dashboard: {
+    period: { start: '2026-11-02', end: '2026-12-01' },
+    users: { total: 1000, active30Days: 720 },
+    publications30Days: 186,
+    firstResponse: { answeredQuestions: 40, totalMinutes: 2880 },
+    retention: { cohort: 'Ingressantes de outubro de 2026', total: 200, returnedAfter30Days: 116 },
+    dailyPublications: [
+      { date: '2026-11-25', count: 5 },
+      { date: '2026-11-26', count: 8 },
+      { date: '2026-11-27', count: 6 },
+      { date: '2026-11-28', count: 9 },
+      { date: '2026-11-29', count: 7 },
+      { date: '2026-11-30', count: 4 },
+      { date: '2026-12-01', count: 6 }
+    ]
+  },
+  moderationSamples: [
+    { id: 'demo-spam', postId: 'oficina-reuso', reason: 'Spam', description: 'Caso fictício: conferir se a publicação tem finalidade promocional repetitiva.', createdAt: '2026-12-01T09:00:00-03:00', status: 'Pendente', decision: null },
+    { id: 'demo-assedio', postId: 'robo-linha', reason: 'Assédio', description: 'Caso fictício de treinamento. A denúncia não comprova infração e exige revisão humana.', createdAt: '2026-12-01T09:20:00-03:00', status: 'Em análise', decision: null },
+    { id: 'demo-resolvida', postId: 'python-sensores', reason: 'Outros', description: 'Exemplo de revisão concluída, com manutenção do conteúdo técnico.', createdAt: '2026-12-01T08:30:00-03:00', status: 'Resolvida', decision: 'Manter publicação' }
+  ],
   participationLevels: [
     { name: 'Aprendiz', description: 'Observar, explorar e aprender.' },
     { name: 'Maker', description: 'Participar e compartilhar projetos.' },
     { name: 'Especialista', description: 'Contribuir com conhecimento técnico.' },
     { name: 'Mentor', description: 'Orientar e auxiliar outros membros.' }
   ],
+  socialNetwork: {
+    clusters: [
+      { id: 'eletronica', name: 'Eletrônica e automação', x: 20, width: 260 },
+      { id: 'programacao', name: 'Código e robótica', x: 305, width: 190 },
+      { id: 'fabricacao', name: 'Fabricação e DIY', x: 530, width: 230 }
+    ],
+    nodes: [
+      { id: 'ana-ribeiro', communityId: 'automacao', cluster: 'eletronica', role: 'hub', x: 175, y: 235 },
+      { id: 'mariana-alves', communityId: 'arduino', cluster: 'eletronica', role: 'participante', x: 105, y: 105 },
+      { id: 'pedro-martins', communityId: 'circuitos', cluster: 'eletronica', role: 'periferico', x: 105, y: 385 },
+      { id: 'rafael-lima', communityId: 'codigo', cluster: 'programacao', role: 'ponte', x: 400, y: 175 },
+      { id: 'camila-rocha', communityId: 'robotica', cluster: 'programacao', role: 'participante', x: 400, y: 370 },
+      { id: 'lucas-ferreira', communityId: 'impressao3d', cluster: 'fabricacao', role: 'participante', x: 645, y: 175 },
+      { id: 'beatriz-souza', communityId: 'diy', cluster: 'fabricacao', role: 'participante', x: 645, y: 370 }
+    ],
+    edges: [
+      ['ana-ribeiro', 'mariana-alves'],
+      ['ana-ribeiro', 'pedro-martins'],
+      ['ana-ribeiro', 'rafael-lima'],
+      ['ana-ribeiro', 'camila-rocha'],
+      ['rafael-lima', 'camila-rocha'],
+      ['rafael-lima', 'lucas-ferreira'],
+      ['lucas-ferreira', 'beatriz-souza']
+    ]
+  },
   posts: [
     { id: 'irrigacao', authorId: 'mariana-alves', author: 'Mariana Alves', initials: 'MA', role: 'Maker', communityId: 'arduino', community: 'Arduino & ESP32', createdAt: '2026-11-22T10:30:00-03:00', interests: ['arduino', 'automacao'], type: 'Projeto', title: 'Pequenas ideias, grandes possibilidades.', text: 'Montei uma irrigação com ESP32 e sensor capacitivo de umidade. A bomba funciona por poucos segundos quando o solo está seco. O próximo passo é calibrar o sensor para cada planta e testar uma proteção contra funcionamento sem água.', tags: ['ESP32', 'Automação', 'Horta'], color: 'purple', likes: 28, comments: [{ author: 'Rafael Lima', text: 'Calibrar com o solo seco e depois úmido ajudou bastante no meu projeto.' }, { author: 'Beatriz Souza', text: 'Gostei do cuidado com a bomba. Vou testar algo parecido na minha horta!' }] },
     { id: 'primeira-impressao', authorId: 'lucas-ferreira', author: 'Lucas Ferreira', initials: 'LF', role: 'Especialista', communityId: 'impressao3d', community: 'Impressão 3D', createdAt: '2026-11-24T09:15:00-03:00', interests: ['impressao3d'], type: 'Discussão', title: 'O que você aprendeu no seu primeiro projeto?', text: 'Meu primeiro suporte impresso ficou pequeno: esqueci a folga para o encaixe. Hoje faço uma peça curta de teste antes de imprimir o modelo inteiro. Qual ajuste fez diferença nas suas primeiras impressões?', tags: ['Impressão 3D', 'Tolerância', 'Aprendizado'], color: 'green', likes: 19, comments: [{ author: 'Camila Rocha', text: 'A primeira camada bem ajustada fez muita diferença por aqui.' }] },
@@ -74,11 +133,6 @@ window.MakerLinkData = {
   ],
   placeholders: {
     explorar: ['Um universo de ideias para descobrir', 'A descoberta por interesses, categorias e diferentes comunidades será desenvolvida nas próximas etapas.'],
-    comunidades: ['Conhecimento que se constrói em comunidade', 'As páginas de comunidades, seus participantes e materiais compartilhados serão implementados em uma próxima etapa.'],
-    projetos: ['Suas ideias vão ganhar forma aqui', 'A criação e o gerenciamento de projetos, dúvidas e tutoriais serão implementados em uma próxima etapa.'],
-    conexoes: ['Cada conexão abre uma possibilidade', 'A rede de conexões e a visualização de hubs, pontes e membros periféricos serão desenvolvidas em uma próxima etapa.'],
-    perfil: ['Seu espaço na comunidade maker', 'Habilidades, interesses, projetos e emblemas farão parte do perfil em uma próxima etapa.'],
-    configuracoes: ['Você no controle da sua experiência', 'As preferências de privacidade, os consentimentos e as configurações da conta serão implementados em uma próxima etapa.'],
-    administracao: ['Um olhar sobre a saúde da comunidade', 'Indicadores de participação, retenção e moderação serão desenvolvidos em uma próxima etapa.' ]
+    projetos: ['Suas ideias já fazem parte da rede', 'Suas publicações estão disponíveis no feed e no perfil. A organização exclusiva de projetos não faz parte desta versão.'],
   }
 };

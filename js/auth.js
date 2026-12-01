@@ -7,7 +7,6 @@ window.MakerLinkAuth = (() => {
   let pending = null;
   let session = null;
   let storageAvailable = true;
-  const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   function read(key, fallback) {
     try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
     catch { return fallback; }

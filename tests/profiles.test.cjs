@@ -30,7 +30,7 @@ assert.match(markup, /Ainda não informadas/);
 assert.match(markup, /Você ainda não publicou/);
 assert.match(markup, /Ainda sem emblemas/);
 assert.match(markup, /Aprendiz/);
-assert(!markup.includes('ana@example.com'), 'E-mail não é exibido no perfil');
+assert(markup.includes('ana@example.com'), 'O titular pode ver o próprio e-mail');
 assert(!markup.includes('data-connect='), 'Não permite conectar consigo mesmo');
 assert.equal(app.auth.user().experience, 0);
 assert.equal(profiles.resolve('perfil', user).connections, 0);

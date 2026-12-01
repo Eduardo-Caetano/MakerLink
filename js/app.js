@@ -5,6 +5,7 @@
   const feed = window.MakerLinkFeed;
   const profiles = window.MakerLinkProfiles;
   const content = window.MakerLinkContent;
+  const communities = window.MakerLinkCommunities;
   const paths = {
     home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1Z"/>',
     compass: '<circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/>',
@@ -27,7 +28,9 @@
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/>',
     comment: '<path d="M21 11a9 9 0 0 1-9 9H3l2-4a9 9 0 1 1 16-5Z"/>',
-    tools: '<path d="m3 3 18 18M3 8l5-5m6 11-8 8-4-4 8-8m4-4 4-4 4 4-4 4"/>'
+    tools: '<path d="m3 3 18 18M3 8l5-5m6 11-8 8-4-4 8-8m4-4 4-4 4 4-4 4"/>',
+    code: '<path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/>',
+    shield: '<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z"/><path d="M12 8v5m0 3h.01"/>'
   };
   const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.chip}</svg>`;
   const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
@@ -38,7 +41,7 @@
   let toastTimer;
   let searchQuery = '';
 
-  document.querySelector('#navigation').innerHTML = data.navigation.map(item => `<a class="nav-link" href="#${item.id}" data-nav="${item.id}">${icon(item.icon)}<span>${item.label}</span></a>`).join('');
+  document.querySelector('#navigation').innerHTML = data.navigation.map(item => `<a class="nav-link" href="#${item.id === 'administracao' ? 'administracao/dashboard' : item.id}" data-nav="${item.id}">${icon(item.icon)}<span>${item.label}</span></a>`).join('');
   document.querySelector('#search-icon').innerHTML = icon('search');
   document.querySelector('#notifications').innerHTML = icon('bell');
   menuToggle.innerHTML = icon('menu');
@@ -58,7 +61,10 @@
   }
 
   function setMenu(open) {
+    const mobile = window.matchMedia('(max-width: 700px)').matches;
     sidebar.classList.toggle('open', open);
+    sidebar.inert = Boolean(mobile && !open);
+    document.querySelector('.workspace').inert = Boolean(mobile && open);
     menuToggle.setAttribute('aria-expanded', String(open));
     menuToggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
     document.querySelector('#menu-backdrop').hidden = !open;
@@ -66,7 +72,8 @@
   }
 
   function communityList() {
-    return data.communities.map(item => `<div class="community"><span class="community-icon ${item.color}">${icon(item.icon)}</span><div><strong>${item.name}</strong><small>${item.members} membros · Dados fictícios</small></div></div>`).join('');
+    const colors = { arduino: 'blue', impressao3d: 'purple', robotica: 'green' };
+    return Object.keys(colors).map(id => data.suggestedCommunities.find(item => item.id === id)).map(item => `<div class="community"><span class="community-icon ${colors[item.id]}">${icon(item.icon)}</span><div><a class="author-link" href="#comunidades/${item.id}">${item.name}</a><small>${item.members} membros · Dados fictícios</small></div></div>`).join('');
   }
 
   function updateIdentity() {
@@ -95,7 +102,7 @@
     if (route === 'explorar' && searchQuery) {
       result = `<section class="card search-result"><h2>Pesquisa: “${escape(searchQuery)}”</h2><p>Termo recebido. A busca por conteúdo será implementada em uma próxima etapa.</p><button class="text-button" id="clear-search">Limpar pesquisa</button></section>`;
     }
-    return `<div class="page-heading"><div><h1>${item.label}</h1><p>Seu próximo espaço de descobertas no MakerLink.</p></div></div><section class="card placeholder"><span class="community-icon">${icon(item.icon)}</span><span class="tag">Em desenvolvimento · Próxima etapa</span><h2>${title}</h2><p>${text}</p><button class="button secondary" data-route="inicio">Voltar ao início</button></section>${result}`;
+    return `<div class="page-heading"><div><h1>${item.label}</h1><p>Seu espaço de descobertas no MakerLink.</p></div></div><section class="card placeholder"><span class="community-icon">${icon(item.icon)}</span><span class="tag">Interface demonstrativa · Escopo limitado</span><h2>${title}</h2><p>${text}</p><button class="button secondary" data-route="${route === 'projetos' ? 'perfil' : 'inicio'}">${route === 'projetos' ? 'Ver minhas publicações no perfil' : 'Voltar ao início'}</button></section>${result}`;
   }
 
   function render(focus = false) {
@@ -103,7 +110,8 @@
     let route = auth.guard(requested);
     const isAuth = auth.isRoute(route);
     const profile = profiles.resolve(route, auth.user());
-    if (!isAuth && !profile && route !== 'publicar' && !data.navigation.some(item => item.id === route)) {
+    const community = communities.resolve(route);
+    if (!isAuth && !profile && !community && route !== 'administracao/dashboard' && !content.isRoute(route) && !data.navigation.some(item => item.id === route)) {
       route = 'inicio';
       notify('Tela não encontrada. Você voltou ao início.');
     }
@@ -125,13 +133,13 @@
     authMain.innerHTML = '';
     updateIdentity();
     document.querySelectorAll('[data-nav]').forEach(link => {
-      const active = link.dataset.nav === (profile ? 'perfil' : route);
+      const active = link.dataset.nav === (route === 'administracao/dashboard' ? 'administracao' : profile ? 'perfil' : community || content.context(route) ? 'comunidades' : route);
       link.classList.toggle('active', active);
       if (active) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
-    main.innerHTML = route === 'publicar' ? content.render() : route === 'inicio' ? home() : profile ? profiles.render(profile, auth.user(), icon) : placeholder(route);
-    document.title = `MakerLink · ${profile ? (profile.isOwn ? data.navigation.find(item => item.id === 'perfil').label : profile.name) : (route === 'publicar' ? 'Criar publicação' : data.navigation.find(item => item.id === route).label)}`;
+    main.innerHTML = content.isRoute(route) ? content.render(route) : route === 'administracao/dashboard' ? window.MakerLinkDashboard.render(icon) : route === 'administracao' ? window.MakerLinkModeration.render() : route === 'configuracoes' ? window.MakerLinkPrivacy.render(auth.user()) : route === 'conexoes' ? window.MakerLinkNetwork.render() : route === 'comunidades' ? communities.renderList(auth.user(), icon) : community ? communities.render(community, auth.user(), icon) : route === 'inicio' ? home() : profile ? profiles.render(profile, auth.user(), icon) : placeholder(route);
+    document.title = `MakerLink · ${profile ? (profile.isOwn ? data.navigation.find(item => item.id === 'perfil').label : profile.name) : (content.isRoute(route) ? 'Criar publicação' : route === 'administracao/dashboard' ? 'Dashboard administrativo' : community ? community.name : data.navigation.find(item => item.id === route).label)}`;
     setMenu(false);
     if (focus) { main.focus(); window.scrollTo(0, 0); }
   }
@@ -139,10 +147,15 @@
   document.addEventListener('submit', event => {
     auth.submit(event, notify);
     content.submit(event, notify);
+    window.MakerLinkPrivacy.submit(event, notify);
+    window.MakerLinkModeration.submit(event, notify);
   });
   document.addEventListener('change', event => window.MakerLinkOnboarding.change(event, auth.user()));
   document.addEventListener('click', event => {
-    profiles.click(event, auth.user(), notify, openInfo);
+    window.MakerLinkModeration.click(event, render, notify);
+    window.MakerLinkPrivacy.click(event, notify);
+    communities.click(event, auth.user(), render, notify, openInfo);
+    profiles.click(event, auth.user(), notify, openInfo, render);
     feed.click(event, auth.user(), icon, notify);
     window.MakerLinkOnboarding.click(event, auth.user(), notify);
     auth.click(event, notify, openInfo);
@@ -166,8 +179,8 @@
     const info = event.target.closest('[data-info]');
     if (info) {
       const messages = {
-        sobre: ['Sobre o MakerLink', 'Conecte ideias. Construa o futuro. Protótipo acadêmico para a disciplina de Redes Sociais e Virtuais do curso de Tecnologias da Informação e Comunicação da UFSC. Esta etapa apresenta a fundação visual e a navegação.'],
-        privacidade: ['Privacidade no MakerLink', 'Este protótipo usa apenas dados fictícios e não envia informações a servidores. Configurações de visibilidade, consentimentos e exclusão de conta serão implementadas em uma próxima etapa.']
+        sobre: ['Sobre o MakerLink', 'Conecte ideias. Construa o futuro. Protótipo acadêmico de Redes Sociais e Virtuais — TIC/UFSC, com autenticação, onboarding, feed, perfis, comunidades, conexões, privacidade, moderação e indicadores demonstrativos.'],
+        privacidade: ['Privacidade no MakerLink', 'A página Configurações permite ajustar visibilidade, consentimentos e registrar uma solicitação simulada de exclusão. Tudo fica neste navegador. Nenhum dado é enviado a servidores, nenhuma comunicação promocional é enviada e nenhuma métrica de uso é coletada.']
       };
       openInfo(...messages[info.dataset.info]);
     }
@@ -185,12 +198,19 @@
     if (location.hash === '#explorar') render(true);
     else location.hash = 'explorar';
   });
-  document.querySelector('#notifications').addEventListener('click', () => openInfo('Tudo em dia por aqui', 'Você não tem notificações neste protótipo. Alertas de interações e atividades da comunidade serão implementados em uma próxima etapa.'));
+  document.querySelector('#notifications').addEventListener('click', () => openInfo('Tudo em dia por aqui', 'Você não tem notificações. Nesta versão acadêmica, esse componente é demonstrativo e não envia alertas reais.'));
   document.querySelector('#close-dialog').addEventListener('click', () => dialog.close());
   document.querySelector('#dialog-confirm').addEventListener('click', () => dialog.close());
   menuToggle.addEventListener('click', () => setMenu(!sidebar.classList.contains('open')));
   document.querySelector('#menu-backdrop').addEventListener('click', () => { setMenu(false); menuToggle.focus(); });
   document.addEventListener('keydown', event => {
+    if (event.key === 'Tab' && sidebar.classList.contains('open') && window.matchMedia('(max-width: 700px)').matches) {
+      const controls = sidebar.querySelectorAll('a[href], button:not([disabled])');
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (first && event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (last && !event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
     if (event.key === 'Escape' && sidebar.classList.contains('open')) { setMenu(false); menuToggle.focus(); }
     if (event.key === '/' && auth.user() && !auth.isRoute(location.hash.slice(1)) && !dialog.open && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName) && !event.ctrlKey && !event.metaKey && !event.altKey) {
       event.preventDefault();
